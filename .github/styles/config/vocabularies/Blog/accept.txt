@@ -1,10 +1,21 @@
 Jenkner
 
+# people and venues
+Daniele('s)?
+Procida
+Meike
+Chabowski('s)?
+Christy
+Lutz
+Klub
+Documentarians
+
 # company or product names
 [Oo]n[Oo]ff
 [Pp]imoroni
 [Vv]olumio
 Raspberry Pi
+Wacom
 
 # technical terms or tags
 autoUpgrade
