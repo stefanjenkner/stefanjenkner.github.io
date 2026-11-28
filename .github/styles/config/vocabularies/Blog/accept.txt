@@ -10,6 +10,8 @@ Raspberry Pi
 systemd
 userspace
 raspberrypi
+[Ii]nitrd
+[Uu]nencrypted
 
 # GPG keys
 0x[0-9A-Fa-f]{8}
