@@ -7,6 +7,8 @@ Jenkner
 Raspberry Pi
 
 # technical terms or tags
+autoUpgrade
+noreply
 systemd
 userspace
 raspberrypi
