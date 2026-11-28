@@ -1,5 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>A developer's notebook</title><link href="/" rel="alternate"/><link href="/feeds/all.atom.xml" rel="self"/><id>/</id><updated>2026-05-17T00:00:00+02:00</updated><subtitle>A developer's notebook</subtitle><entry><title>Unlock a LUKS-encrypted disk over SSH with NixOS initrd networking</title><link href="/2026-05-17-unlock-luks-encrypted-disk-over-ssh-with-nixos-initrd-networking.html" rel="alternate"/><published>2026-05-17T00:00:00+02:00</published><updated>2026-05-17T00:00:00+02:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2026-05-17:/2026-05-17-unlock-luks-encrypted-disk-over-ssh-with-nixos-initrd-networking.html</id><summary type="html">&lt;p&gt;A headless server with an encrypted root disk needs a passphrase on every boot. NixOS can bring up the network in the initrd and run an SSH server, so you can unlock the disk from another machine.&lt;/p&gt;</summary><content type="html">&lt;p&gt;A headless server with an encrypted root disk needs a passphrase on every boot.
+<feed xmlns="http://www.w3.org/2005/Atom"><title>A developer's notebook</title><link href="/" rel="alternate"/><link href="/feeds/all.atom.xml" rel="self"/><id>/</id><updated>2026-11-28T00:00:00+01:00</updated><subtitle>A developer's notebook</subtitle><entry><title>Automatic NixOS upgrades with a CI-managed flake lock and deploy keys</title><link href="/2026-11-28-automatic-nixos-upgrades-with-ci-managed-flake-lock-and-deploy-keys.html" rel="alternate"/><published>2026-11-28T00:00:00+01:00</published><updated>2026-11-28T00:00:00+01:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2026-11-28:/2026-11-28-automatic-nixos-upgrades-with-ci-managed-flake-lock-and-deploy-keys.html</id><summary type="html">&lt;p&gt;Across my NixOS machines, I wanted flake.lock managed in one place for automatic upgrades. A daily GitHub Action updates the lock, and each host pulls it over SSH with its own read-only deploy key.&lt;/p&gt;</summary><content type="html">&lt;p&gt;Across my NixOS machines, I wanted one place to manage &lt;code&gt;flake.lock&lt;/code&gt; for automatic upgrades.
+Daily patching has become the standard, but updating &lt;code&gt;flake.lock&lt;/code&gt; on every machine ended up in Git conflicts and left each host on a different revision.&lt;/p&gt;
+&lt;p&gt;This is why I let my CI (currently GitHub Actions) manage &lt;code&gt;flake.lock&lt;/code&gt; and give every host a read-only deploy key, so all machines upgrade to the same locked revision on a schedule.
+Also, the setup is cheap and easy: as of writing this, GitHub Actions includes 2,000 free minutes per month for private repositories, and updating &lt;code&gt;flake.lock&lt;/code&gt; takes about a minute per day.&lt;/p&gt;
+&lt;p&gt;It has three parts: a GitHub Action that updates and pushes the lock, a NixOS module that runs &lt;a href="https://nixos.org/manual/nixos/stable/options#opt-system.autoUpgrade"&gt;&lt;code&gt;system.autoUpgrade&lt;/code&gt;&lt;/a&gt;, and one deploy key per host.&lt;/p&gt;
+&lt;h2&gt;Part 1: Update the lock in CI&lt;/h2&gt;
+&lt;p&gt;The workflow runs once a day and on demand.
+It uses the fantastic &lt;a href="https://github.com/DeterminateSystems/nix-installer-action"&gt;DeterminateSystems/nix-installer-action&lt;/a&gt; to install Nix, then updates every flake input and pushes &lt;code&gt;flake.lock&lt;/code&gt; only if the file changed.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;update-flake-lock&lt;/span&gt;
+
+&lt;span class="nt"&gt;on&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;schedule&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;cron&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;17&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;13&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;*&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;*&lt;/span&gt;&lt;span class="nv"&gt; &lt;/span&gt;&lt;span class="s"&gt;*&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="nt"&gt;timezone&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;UTC&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;workflow_dispatch&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+
+&lt;span class="nt"&gt;permissions&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;contents&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;write&lt;/span&gt;
+
+&lt;span class="nt"&gt;concurrency&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;group&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;update-flake-lock&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;cancel-in-progress&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;false&lt;/span&gt;
+
+&lt;span class="nt"&gt;jobs&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="nt"&gt;update&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;runs-on&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;ubuntu-latest&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="nt"&gt;steps&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;uses&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;actions/checkout@v7.0.1&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;with&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="nt"&gt;ref&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;main&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;uses&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;DeterminateSystems/nix-installer-action@v23&lt;/span&gt;
+&lt;span class="w"&gt;      &lt;/span&gt;&lt;span class="p p-Indicator"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;name&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l l-Scalar l-Scalar-Plain"&gt;Update flake.lock and push&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="nt"&gt;run&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p p-Indicator"&gt;|&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;nix flake update&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;if git diff --quiet -- flake.lock; then&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="no"&gt;echo &amp;quot;flake.lock already up to date&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;            &lt;/span&gt;&lt;span class="no"&gt;exit 0&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;fi&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;git config user.name &amp;quot;github-actions[bot]&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;git config user.email &amp;quot;&amp;lt;bot-id&amp;gt;+github-actions[bot]@users.noreply.github.com&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;git add flake.lock&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;git commit -m &amp;quot;chore(repo): update flake.lock&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;          &lt;/span&gt;&lt;span class="no"&gt;git push origin main&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;permissions: contents: write&lt;/code&gt; lets the workflow token push.
+The &lt;code&gt;concurrency&lt;/code&gt; group stops two update jobs from overlapping.
+If the lock did not change, the job exits before it creates a commit.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;&amp;lt;bot-id&amp;gt;&lt;/code&gt; is the numeric GitHub user ID. The built-in &lt;code&gt;github-actions[bot]&lt;/code&gt; account uses &lt;code&gt;41898282&lt;/code&gt;, and GitHub's noreply format is &lt;code&gt;&amp;lt;user-id&amp;gt;+&amp;lt;username&amp;gt;@users.noreply.github.com&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;In my case, the schedule runs at 13:17 UTC, well before the hosts upgrade at 04:00 local time.
+If branch protection blocks the push, open a pull request instead, or allow the workflow token to bypass branch protection.&lt;/p&gt;
+&lt;h2&gt;Part 2: Configure autoUpgrade&lt;/h2&gt;
+&lt;p&gt;For a private repository, the host needs read access.
+NixOS fetches the flake from &lt;code&gt;main&lt;/code&gt; and builds the host attribute with the lock that CI committed.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="p"&gt;{&lt;/span&gt; config&lt;span class="p"&gt;,&lt;/span&gt; pkgs&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="o"&gt;...&lt;/span&gt; &lt;span class="p"&gt;}:&lt;/span&gt;
+
+&lt;span class="p"&gt;{&lt;/span&gt;
+  system&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;autoUpgrade&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+    &lt;span class="ss"&gt;enable&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;true&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;flake&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;git+ssh://git@github.com/&amp;lt;owner&amp;gt;/&amp;lt;repo&amp;gt;.git?ref=main#&lt;/span&gt;&lt;span class="si"&gt;${&lt;/span&gt;config&lt;span class="o"&gt;.&lt;/span&gt;networking&lt;span class="o"&gt;.&lt;/span&gt;hostName&lt;span class="si"&gt;}&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;flags&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;--no-write-lock-file&amp;quot;&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;-L&amp;quot;&lt;/span&gt; &lt;span class="p"&gt;];&lt;/span&gt;
+    &lt;span class="ss"&gt;upgrade&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;false&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;dates&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;04:00&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;randomizedDelaySec&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;45min&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;persistent&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;true&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+    &lt;span class="ss"&gt;allowReboot&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;false&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+  &lt;span class="p"&gt;};&lt;/span&gt;
+
+  systemd&lt;span class="o"&gt;.&lt;/span&gt;services&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;nixos-upgrade&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+    environment&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;GIT_SSH_COMMAND&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;&lt;/span&gt;&lt;span class="si"&gt;${&lt;/span&gt;pkgs&lt;span class="o"&gt;.&lt;/span&gt;openssh&lt;span class="si"&gt;}&lt;/span&gt;&lt;span class="s2"&gt;/bin/ssh -F /dev/null -i /etc/secrets/nix-config/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/ssh/ssh_known_hosts&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+    &lt;span class="ss"&gt;preStart&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s s-Multiline"&gt;&amp;#39;&amp;#39;&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;      test -r /etc/secrets/nix-config/deploy_key || {&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;        echo &amp;quot;Missing /etc/secrets/nix-config/deploy_key&amp;quot;&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;        exit 1&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;      }&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;    &amp;#39;&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+  &lt;span class="p"&gt;};&lt;/span&gt;
+
+  programs&lt;span class="o"&gt;.&lt;/span&gt;ssh&lt;span class="o"&gt;.&lt;/span&gt;knownHosts&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;github&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+    &lt;span class="ss"&gt;hostNames&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;github.com&amp;quot;&lt;/span&gt; &lt;span class="p"&gt;];&lt;/span&gt;
+    &lt;span class="ss"&gt;publicKey&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+  &lt;span class="p"&gt;};&lt;/span&gt;
+&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;upgrade = false&lt;/code&gt; and &lt;code&gt;--no-write-lock-file&lt;/code&gt; keep the CI-managed lock authoritative.
+Without them, &lt;code&gt;nixos-rebuild&lt;/code&gt; can resolve newer inputs and each host drifts again.
+&lt;code&gt;-L&lt;/code&gt; writes build logs to the journal.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;GIT_SSH_COMMAND&lt;/code&gt; ignores the root SSH configuration, uses only the deploy key, and fails instead of prompting.
+&lt;code&gt;programs.ssh.knownHosts&lt;/code&gt; pins &lt;a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints"&gt;GitHub's host key&lt;/a&gt;, so the fetch also fails if GitHub presents a different key.
+The &lt;code&gt;preStart&lt;/code&gt; check turns a missing key into a clear error before Nix starts.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;dates&lt;/code&gt; sets the time, &lt;code&gt;randomizedDelaySec&lt;/code&gt; spreads the hosts out, and &lt;code&gt;persistent&lt;/code&gt; runs a missed upgrade after boot.
+&lt;code&gt;allowReboot = false&lt;/code&gt; switches the system but leaves kernel and initrd changes for a manual reboot.
+Set it to &lt;code&gt;true&lt;/code&gt; only where automatic reboots are acceptable.&lt;/p&gt;
+&lt;h2&gt;Part 3: Create a deploy key per host&lt;/h2&gt;
+&lt;p&gt;Generate the key on the host.
+The service runs unattended, so the key has no passphrase.
+Root-only permissions protect the key.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;sudo&lt;span class="w"&gt; &lt;/span&gt;install&lt;span class="w"&gt; &lt;/span&gt;-d&lt;span class="w"&gt; &lt;/span&gt;-m&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;700&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/secrets/nix-config
+sudo&lt;span class="w"&gt; &lt;/span&gt;ssh-keygen&lt;span class="w"&gt; &lt;/span&gt;-t&lt;span class="w"&gt; &lt;/span&gt;ed25519&lt;span class="w"&gt; &lt;/span&gt;-N&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&amp;quot;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;-C&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;nix-config@&lt;/span&gt;&lt;span class="k"&gt;$(&lt;/span&gt;hostname&lt;span class="k"&gt;)&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;-f&lt;span class="w"&gt; &lt;/span&gt;/etc/secrets/nix-config/deploy_key
+sudo&lt;span class="w"&gt; &lt;/span&gt;chmod&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="m"&gt;600&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;/etc/secrets/nix-config/deploy_key
+sudo&lt;span class="w"&gt; &lt;/span&gt;cat&lt;span class="w"&gt; &lt;/span&gt;/etc/secrets/nix-config/deploy_key.pub
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Add the public key as a read-only &lt;a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys"&gt;deploy key&lt;/a&gt; in the repository settings.
+Use a title that identifies the host, for example &lt;code&gt;nixos-web-01&lt;/code&gt;, and leave write access disabled.
+Repeat this for every host.&lt;/p&gt;
+&lt;p&gt;Keep the private key out of the Nix store and the repository.
+If you use &lt;code&gt;sops-nix&lt;/code&gt; or &lt;code&gt;agenix&lt;/code&gt;, point &lt;code&gt;GIT_SSH_COMMAND&lt;/code&gt; at the decrypted path instead of &lt;code&gt;/etc/secrets&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Check the timer and run the service once:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;systemctl&lt;span class="w"&gt; &lt;/span&gt;list-timers&lt;span class="w"&gt; &lt;/span&gt;nixos-upgrade.timer
+sudo&lt;span class="w"&gt; &lt;/span&gt;systemctl&lt;span class="w"&gt; &lt;/span&gt;start&lt;span class="w"&gt; &lt;/span&gt;nixos-upgrade
+journalctl&lt;span class="w"&gt; &lt;/span&gt;-u&lt;span class="w"&gt; &lt;/span&gt;nixos-upgrade&lt;span class="w"&gt; &lt;/span&gt;-f
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The service fetches &lt;code&gt;main&lt;/code&gt;, builds the host configuration, and switches to the new generation.
+A failed fetch or build leaves the current generation running.&lt;/p&gt;
+&lt;h2&gt;Bonus: Enable automatic garbage collection and limit boot entries&lt;/h2&gt;
+&lt;p&gt;Every upgrade adds a system generation, and each generation keeps its store paths alive.
+Add this to the same module so old generations do not fill the disk:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;nix&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;gc&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+  &lt;span class="ss"&gt;automatic&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;true&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+  &lt;span class="ss"&gt;dates&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;quot;daily&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;};&lt;/span&gt;
+
+systemd&lt;span class="o"&gt;.&lt;/span&gt;services&lt;span class="o"&gt;.&lt;/span&gt;nix-gc&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;preStart&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s s-Multiline"&gt;&amp;#39;&amp;#39;&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;  &lt;/span&gt;&lt;span class="si"&gt;${&lt;/span&gt;config&lt;span class="o"&gt;.&lt;/span&gt;nix&lt;span class="o"&gt;.&lt;/span&gt;package&lt;span class="o"&gt;.&lt;/span&gt;out&lt;span class="si"&gt;}&lt;/span&gt;&lt;span class="s s-Multiline"&gt;/bin/nix-env --delete-generations --profile /nix/var/nix/profiles/system +2&lt;/span&gt;
+&lt;span class="s s-Multiline"&gt;&amp;#39;&amp;#39;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+nix&lt;span class="o"&gt;.&lt;/span&gt;optimise&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;automatic&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="no"&gt;true&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+boot&lt;span class="o"&gt;.&lt;/span&gt;loader&lt;span class="o"&gt;.&lt;/span&gt;systemd-boot&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="ss"&gt;configurationLimit&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="mi"&gt;5&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The &lt;code&gt;preStart&lt;/code&gt; hook keeps the two newest system generations, so garbage collection can free the rest.
+&lt;code&gt;nix.optimise.automatic&lt;/code&gt; runs the store optimizer automatically, and &lt;code&gt;boot.loader.systemd-boot.configurationLimit&lt;/code&gt; keeps five entries in the boot menu.
+If your hosts use GRUB, set &lt;code&gt;boot.loader.grub.configurationLimit&lt;/code&gt; instead.&lt;/p&gt;
+&lt;h2&gt;Caveats&lt;/h2&gt;
+&lt;p&gt;A read-only deploy key can read the whole repository.
+One key per host limits the damage from a compromised machine.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;nix flake update&lt;/code&gt; updates every input.
+If you want less churn, update only &lt;code&gt;nixpkgs&lt;/code&gt;, or open a pull request and review the lock diff before merging.&lt;/p&gt;
+&lt;h2&gt;Further information&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://nixos.org/manual/nixos/stable/options#opt-system.autoUpgrade"&gt;NixOS &lt;code&gt;system.autoUpgrade&lt;/code&gt; options&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys"&gt;GitHub deploy keys&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints"&gt;GitHub SSH key fingerprints&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/DeterminateSystems/nix-installer-action"&gt;DeterminateSystems nix-installer-action&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake-update"&gt;Nix flake update&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;This post is an opinionated version of the &lt;a href="https://nixos.org/manual/nixos/stable/options#opt-system.autoUpgrade"&gt;NixOS manual article on &lt;code&gt;system.autoUpgrade&lt;/code&gt;&lt;/a&gt;. Check the reference for all options.&lt;/p&gt;</content><category term="NixOS"/><category term="nixos"/><category term="flakes"/><category term="github-actions"/><category term="auto-upgrade"/><category term="deploy-keys"/></entry><entry><title>Unlock a LUKS-encrypted disk over SSH with NixOS initrd networking</title><link href="/2026-05-17-unlock-luks-encrypted-disk-over-ssh-with-nixos-initrd-networking.html" rel="alternate"/><published>2026-05-17T00:00:00+02:00</published><updated>2026-05-17T00:00:00+02:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2026-05-17:/2026-05-17-unlock-luks-encrypted-disk-over-ssh-with-nixos-initrd-networking.html</id><summary type="html">&lt;p&gt;A headless server with an encrypted root disk needs a passphrase on every boot. NixOS can bring up the network in the initrd and run an SSH server, so you can unlock the disk from another machine.&lt;/p&gt;</summary><content type="html">&lt;p&gt;A headless server with an encrypted root disk needs a passphrase on every boot.
 Without a keyboard and screen, entering that passphrase is a problem, especially after a power loss.
 NixOS can bring up the network in the initrd and run an SSH server, so you can unlock the disk from another machine.&lt;/p&gt;
 &lt;h2&gt;Generate a host key&lt;/h2&gt;
