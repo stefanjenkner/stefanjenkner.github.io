@@ -2,7 +2,7 @@
 
 ## Project
 
-Static blog that powers <https://stefanjenkner.github.io>. Content lives in `content/`, the theme is the `themes/Flex` submodule, and output is generated into `output/` and deployed to GitHub Pages by `.github/workflows/github-pages.yml`.
+Static Pelican blog for <https://stefanjenkner.github.io>. Content lives in `content/`, the theme is the `themes/Flex` submodule, and `.github/workflows/github-pages.yml` builds and deploys `output/`.
 
 ## Build
 
@@ -11,10 +11,24 @@ pip install -r requirements.txt
 pelican -v
 ```
 
-## Dependencies
+Pin `requirements.txt` to the Pelican release in use; Pelican drives transitive dependencies, so do not bump them independently.
 
-Pelican is the main dependency and drives all transitive dependencies. Pin versions in `requirements.txt` to match the Pelican release in use; do not bump transitive packages independently.
+## Writing style
+
+- Start with the problem or purpose in one or two sentences; skip preamble.
+- Use short paragraphs, plain words, and a practical first-person voice: "I" for choices, "you" for instructions.
+- Use a short heading, code block, and only essential explanation for procedures.
+- Link sources inline and close with "Further information" or a caveat; prefer concrete commands over exhaustive option lists.
+
+## Vale
+
+Vale lints `content/**/*.md` only, via pre-commit and CI. Config is `.vale.ini`; styles and vocabulary are in `.github/styles/`. `MinAlertLevel = suggestion`, so all alerts count.
+
+- Run `pre-commit run --all-files` or `vale content/`.
+- Add new technical terms to `.github/styles/config/vocabularies/Blog/accept.txt` in the same commit. Entries are case-sensitive regexes (`[Ii]nitrd` for both cases).
+- Pre-commit stashes unstaged files: stage the post and vocabulary change together.
+- Do not bypass the hook with `--no-verify`; fix the alert or extend the vocabulary.
 
 ## Commits
 
-Use semantic commit messages. Keep the summary line short. Put details as bullet points in the description.
+Use semantic messages: short summary, bullet-point details.
