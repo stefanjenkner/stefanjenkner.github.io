@@ -34,7 +34,7 @@ Daniele Procida is a core committer of the Django project. He started his talk w
 
 The key message I got from the talk is that we fail because we mix those things up. We first need to get clear about what kind of documentation we want to provide.
 
-From my point of view, if I want someone to use my API, library, or whatever software product, I at least need to provide a reference and a how-to guide, but also provide a start-here page and give readers the choice to either explore some basic use cases or let more advanced users dive into the reference guide for specific details. If I want to address people who are new to the topic at all, it might be better to provide a separate tutorial for a bullet-proof step-by-step guide with a practical result.
+From my point of view, if I want someone to use my API, library, or whatever software product, I at least need to provide a reference and a how-to guide, but also provide a start-here page and give readers the choice to either explore some basic use cases or let more advanced users dive into the reference guide for details. If I want to address people who are new to the topic at all, it might be better to provide a separate tutorial for a bullet-proof step-by-step guide with a practical result.
 
 Please see Daniele's super-useful [blog post about documentation](https://www.divio.com/en/blog/documentation/).
 
@@ -49,13 +49,13 @@ The original title of the talk was: "Aw Snap! The Docs, They Are A-Changin’ (w
 
 She ran a survey with a mixed group of 150+ editors and technical writers and presented the results.
 
-#### [@MChabowski:](https://twitter.com/MChabowski) Documentation? No one reads it anyway talk!
+#### [@MChabowski:](https://twitter.com/MChabowski) Documentation? No one reads it anyway talk
 
 Meike Chabowski's talk "An Alien Looking From the Outside In: Main Takeaways After One Year in Documentation" gave some good insights into how SuSE does documentation.
 
 The key messages I took were:
 
-*   “No one reads it anyway!” might be true but everyone complains about missing documentation.
+*   “No one reads it anyway” might be true but everyone complains about missing documentation.
 *   Documentation is still underestimated.
 *   It’s a myth that developers talk about their work (like: how a product works) and technical writers just need to write it down in an understandable way.
 *   Documentarians need to get involved early, even if it’s a semi-finished product.
