@@ -17,6 +17,7 @@ jobs:
         with:
           files: content/
           version: 3.29.0
+          fail_on_error: true
       - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'
