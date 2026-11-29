@@ -36,6 +36,8 @@ tfenv
 userspace
 raspberrypi
 [Ii]nitrd
+[Ll][Uu][Kk][Ss]
+[Nn]ix[Oo][Ss]
 [Uu]nencrypted
 vcsh
 zcomet
