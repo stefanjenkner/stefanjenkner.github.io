@@ -18,13 +18,25 @@ Raspberry Pi
 Wacom
 
 # technical terms or tags
+asdf
 autoUpgrade
+[Dd]otfiles
+goenv
+jenv
+mr
+[Nn]odenv
 noreply
+[Pp]yenv
+rtx
 systemd
+[Tt]erragrunt
+tgenv
+tfenv
 userspace
 raspberrypi
 [Ii]nitrd
 [Uu]nencrypted
+vcsh
 
 # GPG keys
 0x[0-9A-Fa-f]{8}
