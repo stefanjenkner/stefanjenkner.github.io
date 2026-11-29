@@ -37,6 +37,8 @@ raspberrypi
 [Ii]nitrd
 [Uu]nencrypted
 vcsh
+zcomet
+zsh
 
 # GPG keys
 0x[0-9A-Fa-f]{8}
