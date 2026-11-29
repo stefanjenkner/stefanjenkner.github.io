@@ -302,7 +302,89 @@ The host key lives on the unencrypted boot partition, so treat it as a convenien
 &lt;li&gt;&lt;a href="https://mise.jdx.dev/lang/java.html"&gt;Java with mise&lt;/a&gt;, including the &lt;code&gt;JAVA_HOME&lt;/code&gt; behaviour&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://mise.jdx.dev/dev-tools/comparison-to-asdf.html"&gt;Migrating from asdf&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;My dotfiles: &lt;a href="https://github.com/stefanjenkner/config-mr"&gt;config-mr&lt;/a&gt; and &lt;a href="https://github.com/stefanjenkner/config-zsh"&gt;config-zsh&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</content><category term="Tooling"/><category term="mise"/><category term="pyenv"/><category term="nodenv"/><category term="jenv"/><category term="goenv"/><category term="tfenv"/><category term="dotfiles"/><category term="zsh"/></entry><entry><title>Setup Pimoroni OnOff SHIM using Device Tree Overlays</title><link href="/2024-03-30-pimoroni-onoff-shim-dtoverlay.html" rel="alternate"/><published>2024-03-30T00:00:00+01:00</published><updated>2024-03-30T00:00:00+01:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2024-03-30:/2024-03-30-pimoroni-onoff-shim-dtoverlay.html</id><summary type="html">&lt;p&gt;The OnOff SHIM by Pimoroni is a convenient power switch for the Raspberry Pi. The official guide suggests to install a daemon that initiates a clean shutdown on button press. A much simpler solution is to use device tree overlays and avoid 3rd-party tools.&lt;/p&gt;</summary><content type="html">&lt;p&gt;The &lt;a href="https://shop.pimoroni.com/products/onoff-shim"&gt;OnOff SHIM by Pimoroni&lt;/a&gt; is a convenient power switch for the Raspberry Pi.
+&lt;/ul&gt;</content><category term="Tooling"/><category term="mise"/><category term="pyenv"/><category term="nodenv"/><category term="jenv"/><category term="goenv"/><category term="tfenv"/><category term="dotfiles"/><category term="zsh"/></entry><entry><title>On managing dotfiles with vcsh and mr</title><link href="/2025-06-15-on-managing-dotfiles-with-vcsh-and-mr.html" rel="alternate"/><published>2025-06-15T00:00:00+02:00</published><updated>2025-06-15T00:00:00+02:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2025-06-15:/2025-06-15-on-managing-dotfiles-with-vcsh-and-mr.html</id><summary type="html">&lt;p&gt;vcsh keeps each dotfiles repository checked out directly in $HOME without symlinks. mr adds one bootstrap command, parallel updates and a way for each repository to manage its own plugin checkouts.&lt;/p&gt;</summary><content type="html">&lt;p&gt;My dotfiles live in separate Git repositories: one for zsh, one for Vim, one for Git itself and a small meta repository that ties them together. I want the files in place, not symlinked from a central directory, and I want one command to clone or update everything on a new machine. &lt;a href="https://github.com/RichiH/vcsh"&gt;vcsh&lt;/a&gt; and &lt;a href="https://myrepos.branchable.com/"&gt;mr&lt;/a&gt; give me both. I have used this approach since 2014, when I made the first commit to &lt;a href="https://github.com/stefanjenkner/config-mr"&gt;config-mr&lt;/a&gt;, and I am still super happy with it.&lt;/p&gt;
+&lt;h2&gt;What vcsh does&lt;/h2&gt;
+&lt;p&gt;&lt;a href="https://github.com/RichiH/vcsh"&gt;vcsh&lt;/a&gt; runs Git with &lt;code&gt;GIT_DIR&lt;/code&gt; set to &lt;code&gt;~/.config/vcsh/repo.d/&amp;lt;name&amp;gt;.git&lt;/code&gt; and &lt;code&gt;GIT_WORK_TREE&lt;/code&gt; set to &lt;code&gt;$HOME&lt;/code&gt;. &lt;code&gt;vcsh clone&lt;/code&gt; checks the repository out directly into your home directory, so &lt;code&gt;.zshrc&lt;/code&gt; is a real file and not a symlink. Each repository has its own history, and no &lt;code&gt;.git&lt;/code&gt; directory appears next to your dotfiles.&lt;/p&gt;
+&lt;p&gt;The last argument names the repository after the area it manages:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;vcsh&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;clone&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;git&lt;/span&gt;&lt;span class="nv"&gt;@github&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="nl"&gt;com&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="n"&gt;stefanjenkner&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;config&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;zsh&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;git&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;zsh&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;After that, &lt;code&gt;vcsh zsh status&lt;/code&gt;, &lt;code&gt;vcsh zsh add .zshrc&lt;/code&gt; and &lt;code&gt;vcsh zsh commit&lt;/code&gt; operate on that repository with &lt;code&gt;$HOME&lt;/code&gt; as the work tree.&lt;/p&gt;
+&lt;p&gt;To see which files belong to a repository, run &lt;code&gt;vcsh zsh ls-files&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="na"&gt;.config&lt;/span&gt;&lt;span class="err"&gt;/&lt;/span&gt;&lt;span class="no"&gt;mr&lt;/span&gt;&lt;span class="err"&gt;/&lt;/span&gt;&lt;span class="no"&gt;config.d&lt;/span&gt;&lt;span class="err"&gt;/&lt;/span&gt;&lt;span class="no"&gt;zcomet.git&lt;/span&gt;
+&lt;span class="na"&gt;.zprofile&lt;/span&gt;
+&lt;span class="na"&gt;.zshrc&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The work tree is the whole home directory. Use explicit paths with &lt;code&gt;vcsh ... add&lt;/code&gt;; &lt;code&gt;git add .&lt;/code&gt; from &lt;code&gt;$HOME&lt;/code&gt; will pick up everything you have not ignored.&lt;/p&gt;
+&lt;h2&gt;What mr adds&lt;/h2&gt;
+&lt;p&gt;&lt;a href="https://github.com/RichiH/vcsh"&gt;vcsh&lt;/a&gt; solves storage and checkout for one repository. &lt;a href="https://myrepos.branchable.com/"&gt;mr&lt;/a&gt; solves the set. It reads &lt;code&gt;~/.mrconfig&lt;/code&gt;, runs a command in every repository it knows about and can work in parallel.&lt;/p&gt;
+&lt;p&gt;My meta repository, &lt;a href="https://github.com/stefanjenkner/config-mr"&gt;config-mr&lt;/a&gt;, contains only &lt;code&gt;.mrconfig&lt;/code&gt; and two directories of helper scripts. After installing vcsh and mr, the first checkout is the only manual step:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;vcsh&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;clone&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;git&lt;/span&gt;&lt;span class="nv"&gt;@github&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="nl"&gt;com&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="n"&gt;stefanjenkner&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;config&lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;mr&lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;git&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;mr&lt;/span&gt;
+&lt;span class="n"&gt;mr&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;checkout&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;mr checkout&lt;/code&gt; walks the configuration, runs &lt;code&gt;vcsh clone&lt;/code&gt; for the other dotfiles repositories and clones the plugin repositories as well.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;.mrconfig&lt;/code&gt; has one section per repository:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[DEFAULT]&lt;/span&gt;
+&lt;span class="na"&gt;git_update&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git pull --ff-only &amp;quot;$@&amp;quot;&lt;/span&gt;
+&lt;span class="na"&gt;jobs&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;5&lt;/span&gt;
+
+&lt;span class="k"&gt;[.config/vcsh/repo.d/zsh.git]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;vcsh clone git@github.com:stefanjenkner/config-zsh.git zsh&lt;/span&gt;
+
+&lt;span class="k"&gt;[.config/vcsh/repo.d/vim.git]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;vcsh clone git@github.com:stefanjenkner/config-vim.git vim&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The section name is the path to the Git directory. &lt;code&gt;mr&lt;/code&gt; checks whether that path exists. If it does not, &lt;code&gt;mr&lt;/code&gt; runs the &lt;code&gt;checkout&lt;/code&gt; command. &lt;code&gt;jobs = 5&lt;/code&gt; updates five repositories at a time.&lt;/p&gt;
+&lt;h2&gt;The include trick&lt;/h2&gt;
+&lt;p&gt;The part that makes the combination work is &lt;code&gt;include&lt;/code&gt;. It runs a shell command and treats its output as more configuration:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[DEFAULT]&lt;/span&gt;
+&lt;span class="na"&gt;include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="na"&gt;for f in ~/.config/mr/lib.d/*; do&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="na"&gt;test -f $f &amp;amp;&amp;amp; echo &amp;quot;lib&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;. $f&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="na"&gt;done&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="na"&gt;cat ~/.config/mr/config.d/*&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The first loop loads shell functions from &lt;code&gt;lib.d&lt;/code&gt;. I use them in &lt;code&gt;skip&lt;/code&gt; lines, for example to clone the VS Code configuration only on macOS:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[.config/vcsh/repo.d/vscode.git]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;vcsh clone git@github.com:stefanjenkner/config-vscode.git vscode&lt;/span&gt;
+&lt;span class="na"&gt;skip&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;! osx&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The &lt;code&gt;cat&lt;/code&gt; line reads every file in &lt;code&gt;~/.config/mr/config.d/&lt;/code&gt;. vcsh checks those files out from the individual repositories, so each repository contributes its own &lt;code&gt;mr&lt;/code&gt; configuration. The meta repository does not need to list every plugin.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;config-zsh&lt;/code&gt; uses this to manage &lt;a href="https://github.com/agkozak/zcomet"&gt;zcomet&lt;/a&gt; and the zsh plugins it loads:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[.zcomet/bin]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git clone &amp;#39;https://github.com/agkozak/zcomet.git&amp;#39; &amp;#39;bin&amp;#39;&lt;/span&gt;
+&lt;span class="na"&gt;update&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git pull --ff-only&lt;/span&gt;
+&lt;span class="na"&gt;push&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;:&lt;/span&gt;
+
+&lt;span class="k"&gt;[.zcomet/repos/zsh-users/zsh-autosuggestions]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git clone &amp;#39;https://github.com/zsh-users/zsh-autosuggestions&amp;#39; &amp;#39;zsh-autosuggestions&amp;#39;&lt;/span&gt;
+&lt;span class="na"&gt;update&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git pull --ff-only&lt;/span&gt;
+&lt;span class="na"&gt;push&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;:&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;config-vim&lt;/code&gt; does the same for the packages under &lt;code&gt;~/.vim/pack/foo/start&lt;/code&gt;. The &lt;code&gt;push = :&lt;/code&gt; line makes &lt;code&gt;mr push&lt;/code&gt; a no-op for these third-party checkouts; I update them, but I do not push to them.&lt;/p&gt;
+&lt;h2&gt;Daily use&lt;/h2&gt;
+&lt;p&gt;Dotfiles changes stay in the repository they belong to:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;vcsh zsh add .zprofile
+vcsh zsh commit -m &amp;quot;Add Rancher Desktop to PATH&amp;quot;
+vcsh zsh push
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;For the whole set:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;mr status
+mr update
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;mr update&lt;/code&gt; runs the update command in each repository; my default is &lt;code&gt;git pull --ff-only&lt;/code&gt;. On a new machine, &lt;code&gt;mr checkout&lt;/code&gt; does the cloning.&lt;/p&gt;
+&lt;h2&gt;Tradeoffs&lt;/h2&gt;
+&lt;p&gt;vcsh requires discipline. Two repositories cannot own the same file, because both check out into &lt;code&gt;$HOME&lt;/code&gt;. A broad &lt;code&gt;git add&lt;/code&gt; can stage unrelated files. I keep the repositories split by tool and use explicit paths.&lt;/p&gt;
+&lt;p&gt;The payoff is no symlinks, separate history per tool and one command to bootstrap or update the set. mr also handles the external plugin checkouts that do not belong in a dotfiles repository.&lt;/p&gt;
+&lt;p&gt;Further information: &lt;a href="https://github.com/RichiH/vcsh"&gt;vcsh&lt;/a&gt;, &lt;a href="https://myrepos.branchable.com/"&gt;mr&lt;/a&gt;, and my &lt;a href="https://github.com/stefanjenkner/config-mr"&gt;config-mr&lt;/a&gt;, &lt;a href="https://github.com/stefanjenkner/config-zsh"&gt;config-zsh&lt;/a&gt; and &lt;a href="https://github.com/stefanjenkner/config-vim"&gt;config-vim&lt;/a&gt; repositories.&lt;/p&gt;</content><category term="Tooling"/><category term="dotfiles"/><category term="vcsh"/><category term="mr"/><category term="git"/><category term="zsh"/><category term="vim"/></entry><entry><title>Setup Pimoroni OnOff SHIM using Device Tree Overlays</title><link href="/2024-03-30-pimoroni-onoff-shim-dtoverlay.html" rel="alternate"/><published>2024-03-30T00:00:00+01:00</published><updated>2024-03-30T00:00:00+01:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2024-03-30:/2024-03-30-pimoroni-onoff-shim-dtoverlay.html</id><summary type="html">&lt;p&gt;The OnOff SHIM by Pimoroni is a convenient power switch for the Raspberry Pi. The official guide suggests to install a daemon that initiates a clean shutdown on button press. A much simpler solution is to use device tree overlays and avoid 3rd-party tools.&lt;/p&gt;</summary><content type="html">&lt;p&gt;The &lt;a href="https://shop.pimoroni.com/products/onoff-shim"&gt;OnOff SHIM by Pimoroni&lt;/a&gt; is a convenient power switch for the Raspberry Pi.
 The official guide suggests to install a daemon that initiates a clean shutdown on button press.
 A much simpler solution is to use device tree overlays and avoid 3rd-party tools.
 Furthermore, the "old" daemon solution does no longer work on Debian Bookworm based distributions and is a using sysv-based init script.&lt;/p&gt;
