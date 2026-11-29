@@ -16,6 +16,7 @@ jobs:
       - uses: errata-ai/vale-action@v3.0.0
         with:
           files: content/
+          version: 3.29.0
       - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'

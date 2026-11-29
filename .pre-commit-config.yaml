@@ -15,9 +15,11 @@ repos:
       - id: commitizen
         stages: [ commit-msg ]
   - repo: https://github.com/errata-ai/vale
-    rev: v3.9.1
+    rev: v3.29.0
     hooks:
       - id: vale
+        entry: sh -c 'vale sync >/dev/null && vale "$@"' --
+        require_serial: true
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.30.0
     hooks:
