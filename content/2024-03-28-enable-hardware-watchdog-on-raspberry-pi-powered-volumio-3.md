@@ -14,7 +14,7 @@ If enabled, it expects the OS to reset the hardware watchdog every 15 seconds. O
 This can be handy when used as an audio player like [Volumio](https://volumio.com) especially if the hardware is not easy to access.
 
 Given that [systemd provides support for hardware watchdogs](http://0pointer.de/blog/projects/watchdog.html),
-there is no need to install userspace tools for basic hardware reset functionality.
+you do not need to install userspace tools for basic hardware reset functionality.
 The activation requires temporary [SSH access](https://developers.volumio.com/SSH%20Connection#how-to-enable-ssh) in Volumio.
 After successful login, the Device Tree parameter for watchdog is ready for configuration:
 
