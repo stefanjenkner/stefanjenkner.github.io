@@ -199,7 +199,110 @@ The SSH session closes when the initrd finishes.&lt;/p&gt;
 If the machine is reachable from the internet, restrict port &lt;code&gt;2222&lt;/code&gt; to trusted networks or forward it only when needed.
 The host key lives on the unencrypted boot partition, so treat it as a convenience key, not a secret.&lt;/p&gt;
 &lt;h2&gt;Further information&lt;/h2&gt;
-&lt;p&gt;This post is an opinionated version of the &lt;a href="https://wiki.nixos.org/wiki/Remote_disk_unlocking"&gt;Remote disk unlocking&lt;/a&gt; article in the NixOS wiki. Check the article for more options.&lt;/p&gt;</content><category term="NixOS"/><category term="nixos"/><category term="luks"/><category term="ssh"/><category term="initrd"/><category term="encryption"/></entry><entry><title>Setup Pimoroni OnOff SHIM using Device Tree Overlays</title><link href="/2024-03-30-pimoroni-onoff-shim-dtoverlay.html" rel="alternate"/><published>2024-03-30T00:00:00+01:00</published><updated>2024-03-30T00:00:00+01:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2024-03-30:/2024-03-30-pimoroni-onoff-shim-dtoverlay.html</id><summary type="html">&lt;p&gt;The OnOff SHIM by Pimoroni is a convenient power switch for the Raspberry Pi. The official guide suggests to install a daemon that initiates a clean shutdown on button press. A much simpler solution is to use device tree overlays and avoid 3rd-party tools.&lt;/p&gt;</summary><content type="html">&lt;p&gt;The &lt;a href="https://shop.pimoroni.com/products/onoff-shim"&gt;OnOff SHIM by Pimoroni&lt;/a&gt; is a convenient power switch for the Raspberry Pi.
+&lt;p&gt;This post is an opinionated version of the &lt;a href="https://wiki.nixos.org/wiki/Remote_disk_unlocking"&gt;Remote disk unlocking&lt;/a&gt; article in the NixOS wiki. Check the article for more options.&lt;/p&gt;</content><category term="NixOS"/><category term="nixos"/><category term="luks"/><category term="ssh"/><category term="initrd"/><category term="encryption"/></entry><entry><title>Why I replaced six version managers with mise</title><link href="/2026-05-01-why-i-replaced-six-version-managers-with-mise.html" rel="alternate"/><published>2026-05-01T00:00:00+02:00</published><updated>2026-05-01T00:00:00+02:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2026-05-01:/2026-05-01-why-i-replaced-six-version-managers-with-mise.html</id><summary type="html">&lt;p&gt;Six managers, six checkouts in $HOME, five blocks in .zshrc and a separate version file for every language. One mise.toml now covers all six.&lt;/p&gt;</summary><content type="html">&lt;p&gt;My &lt;a href="https://github.com/stefanjenkner/config-mr/tree/master"&gt;shell setup&lt;/a&gt; carried a version manager for every language I touch: &lt;a href="https://github.com/pyenv/pyenv"&gt;pyenv&lt;/a&gt; for Python, &lt;a href="https://github.com/nodenv/nodenv"&gt;nodenv&lt;/a&gt; for Node, &lt;a href="https://github.com/jenv/jenv"&gt;jenv&lt;/a&gt; for Java, &lt;a href="https://github.com/go-nv/goenv"&gt;goenv&lt;/a&gt; for Go, &lt;a href="https://github.com/tfutils/tfenv"&gt;tfenv&lt;/a&gt; for Terraform and &lt;a href="https://github.com/tgenv/tgenv"&gt;tgenv&lt;/a&gt; for &lt;a href="https://terragrunt.gruntwork.io/"&gt;Terragrunt&lt;/a&gt;. Each one was a git checkout in &lt;code&gt;$HOME&lt;/code&gt; with its own installer and shims, and five of them added themselves to &lt;code&gt;PATH&lt;/code&gt; when a shell started. I never measured it, but each tool added a noticeable delay to shell startup. Adding Terragrunt last year made the cost concrete: one more clone, one more block, one more thing to remember on a fresh machine. Today &lt;a href="https://mise.jdx.dev"&gt;mise&lt;/a&gt; does the job of all six.&lt;/p&gt;
+&lt;h2&gt;The setup I replaced&lt;/h2&gt;
+&lt;p&gt;The dotfiles are &lt;a href="https://github.com/RichiH/vcsh"&gt;vcsh&lt;/a&gt; repositories that &lt;a href="https://myrepos.branchable.com/"&gt;mr&lt;/a&gt; checks out. Each version manager was one entry like this:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[.pyenv]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git clone &amp;#39;https://github.com/pyenv/pyenv.git&amp;#39; .pyenv&lt;/span&gt;
+&lt;span class="na"&gt;push&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;:&lt;/span&gt;
+
+&lt;span class="k"&gt;[.tgenv]&lt;/span&gt;
+&lt;span class="na"&gt;checkout&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;git clone &amp;#39;https://github.com/tgenv/tgenv.git&amp;#39; .tgenv&lt;/span&gt;
+&lt;span class="na"&gt;push&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;:&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Six entries of that shape, plus &lt;code&gt;node-build&lt;/code&gt; as a plugin of nodenv. On the shell side, five of them wanted their own block in &lt;code&gt;.zshrc&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# pyenv&lt;/span&gt;
+&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PYENV_ROOT&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$HOME/.pyenv&amp;quot;&lt;/span&gt;
+&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;d&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;$&lt;/span&gt;&lt;span class="n"&gt;PYENV_ROOT&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;bin&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;then&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$PYENV_ROOT/bin:$PATH&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="n"&gt;eval&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$(pyenv init - zsh)&amp;quot;&lt;/span&gt;
+&lt;span class="n"&gt;fi&lt;/span&gt;
+
+&lt;span class="c1"&gt;# goenv&lt;/span&gt;
+&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;GOENV_ROOT&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$HOME/.goenv&amp;quot;&lt;/span&gt;
+&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;d&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;$&lt;/span&gt;&lt;span class="n"&gt;GOENV_ROOT&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="n"&gt;bin&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;]&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;then&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$GOENV_ROOT/bin:$PATH&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;GOENV_GOPATH_PREFIX&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$HOME/.cache/go&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="n"&gt;eval&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$(goenv init -)&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$GOROOT/bin:$PATH&amp;quot;&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$PATH:$GOPATH/bin&amp;quot;&lt;/span&gt;
+&lt;span class="n"&gt;fi&lt;/span&gt;
+
+&lt;span class="c1"&gt;# nodenv, tfenv and tgenv follow the same pattern&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;No single problem was ever big. Four small ones added up:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;A command per manager for the same task: &lt;code&gt;pyenv install&lt;/code&gt;, &lt;code&gt;nodenv install&lt;/code&gt;, &lt;code&gt;jenv add&lt;/code&gt;, &lt;code&gt;goenv install&lt;/code&gt;, &lt;code&gt;tfenv install&lt;/code&gt;, &lt;code&gt;tgenv install&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;A version file per manager: &lt;code&gt;.python-version&lt;/code&gt;, &lt;code&gt;.node-version&lt;/code&gt;, &lt;code&gt;.java-version&lt;/code&gt;, &lt;code&gt;.go-version&lt;/code&gt;, &lt;code&gt;.terraform-version&lt;/code&gt;, &lt;code&gt;.terragrunt-version&lt;/code&gt;. Commit the wrong one and the project still looks fine until someone else clones it.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;PATH&lt;/code&gt; order decided which manager won, and the order came from where I had pasted the block.&lt;/li&gt;
+&lt;li&gt;A new tool meant a new clone, a new init block and a test on macOS and Linux.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;What mise does differently&lt;/h2&gt;
+&lt;p&gt;&lt;a href="https://mise.jdx.dev"&gt;mise&lt;/a&gt; (originally rtx) is one binary that installs tools, exports environment variables per project and runs tasks. The tool manager is the part that replaces my six:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;One &lt;code&gt;eval "$(mise activate zsh)"&lt;/code&gt; replaces the init blocks.&lt;/li&gt;
+&lt;li&gt;One command set for every tool: &lt;code&gt;mise use&lt;/code&gt;, &lt;code&gt;mise install&lt;/code&gt;, &lt;code&gt;mise ls&lt;/code&gt;, &lt;code&gt;mise outdated&lt;/code&gt;, &lt;code&gt;mise upgrade&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;mise reads &lt;code&gt;.tool-versions&lt;/code&gt; unchanged, and reads files such as &lt;code&gt;.java-version&lt;/code&gt; once you enable them for that tool, so projects keep the files they already have.&lt;/li&gt;
+&lt;li&gt;The registry knows more than 1,000 tools by short name. It covers Python, Node, Java, Go, Terraform and Terragrunt, and installs them into one directory.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;The migration&lt;/h2&gt;
+&lt;p&gt;The migration was easy:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Step 1: Install mise.&lt;/strong&gt; I installed it with Nix on my machines and Homebrew on my work machine.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Step 2: Set the global versions.&lt;/strong&gt; One command, or one line per tool:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;mise&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;use&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;--&lt;/span&gt;&lt;span class="n"&gt;global&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;python&lt;/span&gt;&lt;span class="mf"&gt;@3.13&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;node&lt;/span&gt;&lt;span class="mi"&gt;@22&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;java&lt;/span&gt;&lt;span class="p"&gt;@&lt;/span&gt;&lt;span class="n"&gt;temurin&lt;/span&gt;&lt;span class="mi"&gt;-21&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;go&lt;/span&gt;&lt;span class="mf"&gt;@1.24&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;terraform&lt;/span&gt;&lt;span class="mf"&gt;@1.11&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;terragrunt&lt;/span&gt;&lt;span class="p"&gt;@&lt;/span&gt;&lt;span class="n"&gt;latest&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The version numbers are examples; expect newer releases by the time you read this. The point is that one command covers six tools that used to need six commands.&lt;/p&gt;
+&lt;p&gt;At the project level, the same command writes the project file:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="n"&gt;mise&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;use&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;python&lt;/span&gt;&lt;span class="mf"&gt;@3.13&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;[tools]&lt;/span&gt;
+&lt;span class="n"&gt;python&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;3.13&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Commit &lt;code&gt;mise.toml&lt;/code&gt; and the next clone runs &lt;code&gt;mise install&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Step 3: Replace the shell blocks.&lt;/strong&gt; The five blocks became this:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;# mise - unified version manager&lt;/span&gt;
+&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;command&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;v&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;mise&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&amp;gt;/&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="nb nb-Type"&gt;null&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;then&lt;/span&gt;
+&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="n"&gt;eval&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$(mise activate zsh)&amp;quot;&lt;/span&gt;
+&lt;span class="n"&gt;fi&lt;/span&gt;
+
+&lt;span class="c1"&gt;# per-version GOPATH (goenv equivalent)&lt;/span&gt;
+&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;GOPATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$HOME/.cache/go&amp;quot;&lt;/span&gt;
+&lt;span class="p"&gt;[[&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;n&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$MISE_GO_VERSION&amp;quot;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;]]&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;GOPATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$HOME/.cache/go/$MISE_GO_VERSION&amp;quot;&lt;/span&gt;
+&lt;span class="k"&gt;export&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PATH&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;quot;$GOPATH/bin:$PATH&amp;quot;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;strong&gt;Step 4: Drop the checkouts.&lt;/strong&gt; I removed the &lt;code&gt;.jenv&lt;/code&gt;, &lt;code&gt;.nodenv&lt;/code&gt;, &lt;code&gt;.pyenv&lt;/code&gt;, &lt;code&gt;.tfenv&lt;/code&gt;, &lt;code&gt;.tgenv&lt;/code&gt; and &lt;code&gt;.goenv&lt;/code&gt; entries from &lt;code&gt;.mrconfig&lt;/code&gt; (28 lines) and removed the old directories:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;rm -rf ~/.jenv ~/.nodenv ~/.pyenv ~/.tfenv ~/.tgenv ~/.goenv
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2&gt;The one part I had to rebuild: GOPATH&lt;/h2&gt;
+&lt;p&gt;goenv gave every Go version its own &lt;code&gt;GOPATH&lt;/code&gt; through &lt;code&gt;GOENV_GOPATH_PREFIX&lt;/code&gt;. mise exports the selected version as &lt;code&gt;MISE_GO_VERSION&lt;/code&gt;, so three lines in &lt;code&gt;.zshrc&lt;/code&gt; keep the behaviour. Without them, &lt;code&gt;go install&lt;/code&gt; writes into one shared &lt;code&gt;$GOPATH/bin&lt;/code&gt; and the binaries of two Go versions overwrite each other. Everything else was deletion.&lt;/p&gt;
+&lt;h2&gt;What changed in daily use&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;mise outdated&lt;/code&gt; answers for all six tools at once, and &lt;code&gt;mise upgrade --bump&lt;/code&gt; moves the requests in &lt;code&gt;mise.toml&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;A tool I need once runs without touching the configuration: &lt;code&gt;mise exec -- node --version&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;mise sets &lt;code&gt;JAVA_HOME&lt;/code&gt; in an activated shell, so jenv had nothing left to do.&lt;/li&gt;
+&lt;li&gt;CI installs the same tools from the committed file and runs jobs with &lt;code&gt;mise exec --&lt;/code&gt;, which keeps the pipeline free of version managers.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Caveats&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;mise ignores &lt;code&gt;.java-version&lt;/code&gt; and &lt;code&gt;.terraform-version&lt;/code&gt; until you enable idiomatic files for that tool: &lt;code&gt;mise settings add idiomatic_version_file_enable_tools java&lt;/code&gt;. Repeat for each tool whose file your projects commit.&lt;/li&gt;
+&lt;li&gt;One binary now owns six languages. When mise breaks, none of them runs until it works again. That risk buys me five fewer shell blocks, and I accept it.&lt;/li&gt;
+&lt;li&gt;A colleague without mise can still use a project that commits &lt;code&gt;.tool-versions&lt;/code&gt;. A project that commits &lt;code&gt;mise.toml&lt;/code&gt; needs mise.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Further information&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://mise.jdx.dev"&gt;mise documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://mise.jdx.dev/dev-tools/"&gt;Development tools&lt;/a&gt; and &lt;a href="https://mise.jdx.dev/dev-tools/versions.html"&gt;version files&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://mise.jdx.dev/lang/java.html"&gt;Java with mise&lt;/a&gt;, including the &lt;code&gt;JAVA_HOME&lt;/code&gt; behaviour&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://mise.jdx.dev/dev-tools/comparison-to-asdf.html"&gt;Migrating from asdf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;My dotfiles: &lt;a href="https://github.com/stefanjenkner/config-mr"&gt;config-mr&lt;/a&gt; and &lt;a href="https://github.com/stefanjenkner/config-zsh"&gt;config-zsh&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</content><category term="Tooling"/><category term="mise"/><category term="pyenv"/><category term="nodenv"/><category term="jenv"/><category term="goenv"/><category term="tfenv"/><category term="dotfiles"/><category term="zsh"/></entry><entry><title>Setup Pimoroni OnOff SHIM using Device Tree Overlays</title><link href="/2024-03-30-pimoroni-onoff-shim-dtoverlay.html" rel="alternate"/><published>2024-03-30T00:00:00+01:00</published><updated>2024-03-30T00:00:00+01:00</updated><author><name>Stefan Jenkner</name></author><id>tag:None,2024-03-30:/2024-03-30-pimoroni-onoff-shim-dtoverlay.html</id><summary type="html">&lt;p&gt;The OnOff SHIM by Pimoroni is a convenient power switch for the Raspberry Pi. The official guide suggests to install a daemon that initiates a clean shutdown on button press. A much simpler solution is to use device tree overlays and avoid 3rd-party tools.&lt;/p&gt;</summary><content type="html">&lt;p&gt;The &lt;a href="https://shop.pimoroni.com/products/onoff-shim"&gt;OnOff SHIM by Pimoroni&lt;/a&gt; is a convenient power switch for the Raspberry Pi.
 The official guide suggests to install a daemon that initiates a clean shutdown on button press.
 A much simpler solution is to use device tree overlays and avoid 3rd-party tools.
 Furthermore, the "old" daemon solution does no longer work on Debian Bookworm based distributions and is a using sysv-based init script.&lt;/p&gt;
