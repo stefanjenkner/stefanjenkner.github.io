@@ -398,7 +398,7 @@ This solution works on Raspberry Pi OS 12 (Debian Bookworm based) and a Raspberr
 If enabled, it expects the OS to reset the hardware watchdog every 15 seconds. Otherwise the hardware watchdog initiates a system reboot.
 This can be handy when used as an audio player like &lt;a href="https://volumio.com"&gt;Volumio&lt;/a&gt; especially if the hardware is not easy to access.&lt;/p&gt;
 &lt;p&gt;Given that &lt;a href="http://0pointer.de/blog/projects/watchdog.html"&gt;systemd provides support for hardware watchdogs&lt;/a&gt;,
-there is no need to install userspace tools for basic hardware reset functionality.
+you do not need to install userspace tools for basic hardware reset functionality.
 The activation requires temporary &lt;a href="https://developers.volumio.com/SSH%20Connection#how-to-enable-ssh"&gt;SSH access&lt;/a&gt; in Volumio.
 After successful login, the Device Tree parameter for watchdog is ready for configuration:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;echo &amp;#39;dtparam=watchdog=on&amp;#39; |sudo tee -a /boot/userconfig.txt
