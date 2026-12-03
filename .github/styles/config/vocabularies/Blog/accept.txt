@@ -21,6 +21,8 @@ Wacom
 # technical terms or tags
 asdf
 autoUpgrade
+[Aa]vocet
+[Cc][Ss][Ss]
 [Dd]otfiles
 goenv
 jenv
