@@ -2,7 +2,7 @@
 
 ## Project
 
-Static Pelican blog for <https://stefanjenkner.github.io>. Content lives in `content/`, the theme is the `themes/Flex` submodule, and `.github/workflows/github-pages.yml` builds and deploys `output/`.
+Static Pelican blog for <https://stefanjenkner.github.io>. Content lives in `content/`, the theme is the `themes/avocet` submodule, and `.github/workflows/github-pages.yml` builds and deploys `output/`.
 
 ## Build
 

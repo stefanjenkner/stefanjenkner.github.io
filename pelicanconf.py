@@ -44,16 +44,10 @@ DEFAULT_PAGINATION = 10
 # Uncomment following line if you want document-relative URLs when developing
 # RELATIVE_URLS = True
 
-THEME = 'themes/Flex'
+THEME = 'themes/avocet'
 THEME_TEMPLATES_OVERRIDES = ["templates"]
 
 PLUGIN_PATHS = ["plugins"]
 PLUGINS = ["mermaid"]
-
-THEME_COLOR = 'dark'
-THEME_COLOR_AUTO_DETECT_BROWSER_PREFERENCE = True
-THEME_COLOR_ENABLE_USER_OVERRIDE = True
-
-GITHUB_CORNER_URL = "https://github.com/stefanjenkner/stefanjenkner.github.io"
 
 COPYRIGHT_YEAR = datetime.now().year
