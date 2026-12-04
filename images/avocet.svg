@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" width="160" height="200" role="img" aria-label="Flat style avocet overlapping a circle">
+  <!-- background circle -->
+  <circle cx="80" cy="100" r="58" fill="#C62828"/>
+
+  <!-- legs (long, thin, blue-grey; extend below the circle) -->
+  <g fill="none" stroke="#7F9FBF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 120 L90 156 L87 190"/>
+    <path d="M97 118 L102 152 L100 186"/>
+    <path d="M79 190 H93"/>
+    <path d="M93 186 H107"/>
+  </g>
+
+  <!-- body -->
+  <path d="M30 114 C44 90 80 86 108 94 C122 98 118 118 98 122 C74 128 46 124 30 114 Z" fill="#F7F1EA"/>
+  <!-- soft underside shade -->
+  <path d="M44 117 C66 124 94 124 110 112 C108 120 100 123 98 122 C74 128 50 124 44 117 Z" fill="#EADFD3"/>
+
+  <!-- black wing bands -->
+  <path d="M54 98 C70 91 92 92 104 99 L100 105 C86 100 68 101 52 106 Z" fill="#2B2B2B"/>
+  <path d="M34 113 C42 106 56 104 70 104 L68 110 C56 111 44 114 36 117 Z" fill="#2B2B2B"/>
+
+  <!-- neck (thin, S-curved) -->
+  <path d="M106 40 C100 56 116 76 108 96" fill="none" stroke="#F7F1EA" stroke-width="9" stroke-linecap="round"/>
+  <!-- dark nape stripe -->
+  <path d="M102 40 C96 56 112 76 104 92" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- head -->
+  <circle cx="107" cy="32" r="8.5" fill="#F7F1EA"/>
+  <!-- black cap -->
+  <path d="M98.5 33 A8.5 8.5 0 0 1 114 27 L109 36 Q103 34 98.5 33 Z" fill="#2B2B2B"/>
+  <circle cx="109.5" cy="31" r="1" fill="#F7F1EA"/>
+
+  <!-- upturned bill -->
+  <path d="M114 29 C131 33 143 31 153 18 C144 37 129 41 114 35 Z" fill="#2B2B2B"/>
+</svg>
