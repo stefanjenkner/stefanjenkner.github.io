@@ -1,6 +1,6 @@
 anyio==4.16.0
 blinker==1.9.0
-docutils==0.23
+docutils==0.23.1
 feedgenerator==2.2.1
 idna==3.19
 Jinja2==3.1.6
