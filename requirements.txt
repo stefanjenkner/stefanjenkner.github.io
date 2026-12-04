@@ -6,7 +6,7 @@ idna==3.19
 Jinja2==3.1.6
 Markdown==3.11.4
 markdown-it-py==4.3.0
-MarkupSafe==3.0.3
+MarkupSafe==3.0.4
 mdurl==0.1.2
 ordered-set==4.1.0
 pelican==4.12.0
