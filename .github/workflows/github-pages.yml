@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: errata-ai/vale-action@v3.0.0
+      - uses: errata-ai/vale-action@v3.0.1
         with:
           files: content/
           version: 3.29.0
