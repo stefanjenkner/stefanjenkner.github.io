@@ -7,11 +7,11 @@ Static Pelican blog for <https://stefanjenkner.github.io>. Content lives in `con
 ## Build
 
 ```sh
-pip install -r requirements.txt
-pelican -v
+uv sync --locked
+uv run pelican -v
 ```
 
-Pin `requirements.txt` to the Pelican release in use; Pelican drives transitive dependencies, so do not bump them independently.
+Pin direct dependencies in `pyproject.toml`; `uv.lock` pins transitive dependencies. Re-run `uv lock` after changing dependencies.
 
 ## Writing style
 

@@ -1,0 +1,11 @@
+[project]
+name = "stefanjenkner-blog"
+version = "0.0.0"
+requires-python = ">=3.15"
+dependencies = [
+    "pelican==4.12.0",
+    "markdown==3.11.4",
+]
+
+[tool.uv]
+package = false

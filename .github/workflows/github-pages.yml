@@ -25,11 +25,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'
-          cache: 'pip'
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
       - name: install dependencies
-        run: pip install -r requirements.txt
+        run: uv sync --locked
       - name: generate output
-        run: pelican -v
+        run: uv run --no-sync pelican -v
       - name: publish
         if: github.event_name != 'pull_request'
         uses: peaceiris/actions-gh-pages@v4
