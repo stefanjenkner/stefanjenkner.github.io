@@ -50,4 +50,6 @@ THEME_TEMPLATES_OVERRIDES = ["templates"]
 PLUGIN_PATHS = ["plugins"]
 PLUGINS = ["mermaid"]
 
+IGNORE_FILES = ['**/.*']
+
 COPYRIGHT_YEAR = datetime.now().year
